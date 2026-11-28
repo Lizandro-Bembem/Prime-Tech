@@ -52,7 +52,10 @@ export function ProductCard({
         <div className="mt-auto flex items-end justify-between gap-2 pt-3">
           <div className="min-w-0 flex-1">
             {discount > 0 && <p className="text-xs text-subtle line-through">{formatBRL(product.compare_at_price)}</p>}
-            <p className="text-[1.05rem] font-extrabold leading-tight tracking-tight text-white sm:text-lg md:text-xl">{formatBRL(product.price)}</p>
+            <p className="text-[1.05rem] font-extrabold leading-tight tracking-tight text-white sm:text-lg md:text-xl">
+              <span className="mr-0.5 text-[0.7em] font-bold text-white/70">R$</span>
+              <span className="whitespace-nowrap">{formatBRL(product.price).replace(/^R\$\s?/, "")}</span>
+            </p>
           </div>
           {/* carrinho em cima do WhatsApp: libera espaço para o preço */}
           <div className="relative z-20 flex shrink-0 flex-col gap-1.5">
