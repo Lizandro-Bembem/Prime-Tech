@@ -4,6 +4,7 @@ import { Showcase3D } from "@/components/showcase/showcase-3d";
 import { ProductGrid } from "@/components/product/product-card";
 import { AppCta } from "@/components/app-cta";
 import { LocationCard } from "@/components/location-card";
+import { Reveal } from "@/components/reveal";
 import { getCategories, getCategoryCounts, getFeaturedProducts, getLatestProducts, getSettings } from "@/lib/data";
 import { getSession } from "@/lib/auth";
 import { whatsappNumber } from "@/lib/format";
@@ -72,7 +73,7 @@ export default async function HomePage() {
 
       {/* Categorias */}
       {categories.length > 0 && (
-        <section className="container-pt mt-14">
+        <Reveal as="section" className="container-pt mt-14">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
               <p className="eyebrow">Navegue por tipo</p>
@@ -97,7 +98,7 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
-        </section>
+        </Reveal>
       )}
 
       {/* Produtos em evidência */}
@@ -129,7 +130,7 @@ export default async function HomePage() {
       </section>
 
       {/* Diferenciais */}
-      <section className="container-pt mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <Reveal as="section" stagger className="container-pt mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["phone", "Celulares lacrados", "Com garantia e o melhor preço."],
           ["shield", "Proteção completa", "Capas, películas e blindagem para o seu aparelho."],
@@ -146,10 +147,10 @@ export default async function HomePage() {
             </div>
           </div>
         ))}
-      </section>
+      </Reveal>
 
       {/* Permutas */}
-      <section className="container-pt mt-16">
+      <Reveal as="section" className="container-pt mt-16">
         <div className="card relative grid items-center gap-6 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:p-10">
           <div aria-hidden className="absolute inset-y-0 right-0 w-1/2 bg-[radial-gradient(circle_at_80%_50%,rgb(242_173_18/.18),transparent_60%)]" />
           <div className="relative">
@@ -163,15 +164,15 @@ export default async function HomePage() {
             <Icon name="swap" size={18} /> Propor permuta
           </Link>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="container-pt mt-16">
+      <Reveal as="section" className="container-pt mt-16">
         <LocationCard settings={settings} />
-      </section>
+      </Reveal>
 
-      <section className="container-pt mt-16">
+      <Reveal as="section" className="container-pt mt-16">
         <AppCta />
-      </section>
+      </Reveal>
     </>
   );
 }

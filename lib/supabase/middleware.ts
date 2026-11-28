@@ -8,6 +8,19 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured) return response;
 
+  const path = request.nextUrl.pathname;
+  const isProtected = PROTECTED.some((p) => path === p || path.startsWith(p + "/"));
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  // Visitante sem sessão: não consulta o Supabase (página mais rápida)
+  if (!hasSession) {
+    if (!isProtected) return response;
+    const url = request.nextUrl.clone();
+    url.pathname = "/entrar";
+    url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    return NextResponse.redirect(url);
+  }
+
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     cookies: {
       getAll() {
@@ -21,13 +34,11 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Renova o token e valida o usuário junto ao Supabase Auth.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Renova o token quando necessário e valida a assinatura localmente (ES256).
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
-  const path = request.nextUrl.pathname;
-  if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
+  if (!user && isProtected) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;

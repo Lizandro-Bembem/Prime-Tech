@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { audit, errorMessage } from "@/lib/audit";
@@ -8,6 +8,8 @@ import { slugify } from "@/lib/format";
 import type { ActionResult } from "@/lib/types";
 
 function revalidateCatalog(slug?: string) {
+  revalidateTag("products");
+  revalidateTag("categories");
   revalidatePath("/");
   revalidatePath("/catalogo");
   revalidatePath("/categorias", "layout");

@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { audit, errorMessage } from "@/lib/audit";
@@ -31,6 +31,7 @@ export async function saveSettingsAction(_: ActionResult | null, formData: FormD
     const { error } = await supabase.from("store_settings").update(row).eq("id", 1);
     if (error) throw error;
     await audit(user.id, "settings.update", null, { whatsapp_number: row.whatsapp_number });
+    revalidateTag("settings");
     revalidatePath("/", "layout");
     return { ok: true, message: "Configurações salvas" };
   } catch (e) {

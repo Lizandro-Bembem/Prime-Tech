@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { serverEnv } from "@/lib/server-env";
+import { revalidateTag } from "next/cache";
 import { dispatchDue } from "@/lib/dispatch";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ function authorized(req: NextRequest): boolean {
 async function handle(req: NextRequest) {
   if (!authorized(req)) return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   const report = await dispatchDue();
+  if (report.sent > 0) revalidateTag("dispatches"); // novos avisos aparecem na página de notificações
   return NextResponse.json(report, { status: report.errors.length ? 207 : 200 });
 }
 

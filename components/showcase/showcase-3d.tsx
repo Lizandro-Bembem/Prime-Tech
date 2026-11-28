@@ -54,7 +54,9 @@ export function Showcase3D({
     mq.addEventListener("change", onChange);
     const cores = navigator.hardwareConcurrency ?? 4;
     const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory ?? 4;
-    if (cores <= 4 || mem <= 3) setQuality("low");
+    // Celulares e aparelhos modestos: qualidade leve (sem sombras em tempo real, menos pixels)
+    const small = window.matchMedia("(max-width: 820px)").matches;
+    if (small || cores <= 4 || mem <= 3) setQuality("low");
     return () => mq.removeEventListener("change", onChange);
   }, []);
 

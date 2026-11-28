@@ -1,33 +1,47 @@
 import "server-only";
 import { cache } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import type { Profile } from "@/lib/types";
 
+export interface SessionUser {
+  id: string;
+  email?: string;
+}
+
 export interface Session {
-  user: User | null;
+  user: SessionUser | null;
   profile: Profile | null;
 }
 
-/** Usuário e perfil atuais (validados no Supabase Auth). Memorizado por requisição. */
+/**
+ * Usuário e perfil atuais. Memorizado por requisição.
+ * - Visitante sem cookie de sessão: nenhuma consulta ao Supabase.
+ * - Logado: o token é validado LOCALMENTE pela assinatura (chaves ES256 publicadas
+ *   pelo projeto), sem ida ao servidor de autenticação; o papel (admin/cliente)
+ *   sempre vem do banco, protegido por RLS.
+ */
 export const getSession = cache(async (): Promise<Session> => {
   if (!isSupabaseConfigured) return { user: null, profile: null };
+  const jar = await cookies();
+  if (!jar.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"))) return { user: null, profile: null };
+
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { user: null, profile: null };
+  const { data, error } = await supabase.auth.getClaims();
+  const claims = data?.claims;
+  if (error || !claims?.sub) return { user: null, profile: null };
+
   const { data: profile } = await supabase
     .from("profiles")
     .select("id, username, full_name, email, phone, role, is_primary_admin, created_at")
-    .eq("id", user.id)
+    .eq("id", claims.sub)
     .maybeSingle();
-  return { user, profile: (profile as Profile) ?? null };
+  return { user: { id: claims.sub, email: claims.email as string | undefined }, profile: (profile as Profile) ?? null };
 });
 
-export async function requireUser(next = "/conta"): Promise<Required<{ user: User; profile: Profile }>> {
+export async function requireUser(next = "/conta"): Promise<{ user: SessionUser; profile: Profile }> {
   const s = await getSession();
   if (!s.user || !s.profile) redirect(`/entrar?next=${encodeURIComponent(next)}`);
   return { user: s.user, profile: s.profile };

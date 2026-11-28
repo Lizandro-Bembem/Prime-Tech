@@ -154,6 +154,28 @@ function Turntable({ slideIndex, controls, reduced }: { slideIndex: number; cont
   );
 }
 
+/** Sombra suave pré-desenhada (custo zero por quadro) para o modo leve. */
+function BlobShadow() {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = c.height = 128;
+    const ctx = c.getContext("2d")!;
+    const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 64);
+    g.addColorStop(0, "rgba(0,0,0,0.75)");
+    g.addColorStop(0.55, "rgba(0,0,0,0.35)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  return (
+    <mesh position={[0, -0.3, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <planeGeometry args={[5.4, 5.4]} />
+      <meshBasicMaterial map={tex} transparent depthWrite={false} />
+    </mesh>
+  );
+}
+
 /** Ajusta a câmera para caber o prato em qualquer proporção de tela. */
 function ResponsiveCamera() {
   const { camera, size } = useThree();
@@ -221,7 +243,11 @@ export default function ShowcaseScene({
       </Environment>
 
       <Turntable slideIndex={slideIndex} controls={controls} reduced={reduced} />
-      <ContactShadows position={[0, -0.29, 0]} opacity={0.7} scale={7} blur={2.6} far={1.4} resolution={quality === "high" ? 512 : 256} color="#000000" />
+      {quality === "high" ? (
+        <ContactShadows position={[0, -0.29, 0]} opacity={0.7} scale={7} blur={2.6} far={1.4} resolution={512} color="#000000" />
+      ) : (
+        <BlobShadow />
+      )}
     </Canvas>
   );
 }

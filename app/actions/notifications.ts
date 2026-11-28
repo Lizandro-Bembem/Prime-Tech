@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { assertAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { audit, errorMessage } from "@/lib/audit";
@@ -9,6 +9,7 @@ import { ruleFromRow, sendNotificationNow } from "@/lib/dispatch";
 import type { ActionResult, ScheduleRow } from "@/lib/types";
 
 function refresh() {
+  revalidateTag("dispatches");
   revalidatePath("/admin/notificacoes");
   revalidatePath("/admin");
   revalidatePath("/notificacoes");

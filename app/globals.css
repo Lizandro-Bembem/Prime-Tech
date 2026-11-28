@@ -69,18 +69,49 @@ html {
 
 body {
   min-height: 100dvh;
-  background-color: var(--color-ink-950);
-  background-image:
-    radial-gradient(1200px 600px at 85% -10%, rgb(156 15 23 / 0.28), transparent 60%),
-    radial-gradient(900px 500px at -10% 30%, rgb(118 16 23 / 0.18), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-attachment: fixed;
+  background-color: transparent; /* o fundo sólido fica no html; a textura, em body::before */
   color: var(--color-fg);
   font-family: var(--font-sans);
   overflow-x: hidden;
   /* evita zoom por toque duplo sem bloquear o zoom de acessibilidade */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Fundo da marca numa camada fixa própria (composta pela GPU): rolagem leve no
+   celular, ao contrário de background-attachment: fixed, que redesenha a tela. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  transform: translateZ(0);
+  background-image:
+    radial-gradient(1200px 600px at 85% -10%, rgb(156 15 23 / 0.28), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgb(118 16 23 / 0.18), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Entrada de página e revelação ao rolar */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.page-enter { animation: page-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
+.reveal.is-visible { opacity: 1; transform: none; }
+/* Itens em sequência: animação (fill "backwards") que termina e não interfere no hover/toque */
+.reveal-stagger:not(.is-visible) > * { opacity: 0; }
+.reveal-stagger.is-visible > * { animation: page-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.reveal-stagger.is-visible > *:nth-child(2) { animation-delay: 60ms; }
+.reveal-stagger.is-visible > *:nth-child(3) { animation-delay: 120ms; }
+.reveal-stagger.is-visible > *:nth-child(4) { animation-delay: 180ms; }
+.reveal-stagger.is-visible > *:nth-child(5) { animation-delay: 240ms; }
+.reveal-stagger.is-visible > *:nth-child(6) { animation-delay: 300ms; }
+.reveal-stagger.is-visible > *:nth-child(n + 7) { animation-delay: 340ms; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-stagger > * { opacity: 1 !important; transform: none !important; animation: none !important; }
 }
 
 /* Inputs com 16px evitam o zoom automático do iOS ao focar */
