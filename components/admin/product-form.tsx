@@ -106,7 +106,7 @@ export function ProductForm({ product, categories }: { product?: Product | null;
   const err = (k: string) => errors[k] && <p className="field-error">{errors[k]}</p>;
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 xl:grid-cols-[1fr_340px]" noValidate>
+    <form onSubmit={onSubmit} className="has-action-bar grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" noValidate>
       <div className="space-y-6">
         <section className="card space-y-4 p-5 md:p-6">
           <h2 className="font-bold">Informações do produto</h2>
@@ -276,9 +276,11 @@ export function ProductForm({ product, categories }: { product?: Product | null;
               />
             </div>
           </div>
-          <button className="btn btn-primary w-full" disabled={pending || uploading > 0}>
-            {pending ? "Salvando…" : product ? "Salvar alterações" : "Cadastrar produto"}
-          </button>
+          <div className="mobile-action-bar">
+            <button className="btn btn-primary w-full" disabled={pending || uploading > 0}>
+              {pending ? "Salvando…" : uploading > 0 ? "Enviando fotos…" : product ? "Salvar alterações" : "Cadastrar produto"}
+            </button>
+          </div>
         </section>
       </aside>
     </form>

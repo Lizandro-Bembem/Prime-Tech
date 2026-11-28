@@ -5,6 +5,7 @@ import { Providers } from "@/components/providers";
 import { SiteHeader } from "@/components/site-header";
 import { TabBar } from "@/components/tab-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { HideOnAdmin } from "@/components/hide-on-admin";
 import { getSession } from "@/lib/auth";
 import { getSettings } from "@/lib/data";
 import { SITE_URL, isSupabaseConfigured } from "@/lib/env";
@@ -85,7 +86,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <main id="conteudo" className="min-h-[60vh]">
             {children}
           </main>
-          <SiteFooter settings={settings} />
+          <HideOnAdmin>
+            <SiteFooter settings={settings} />
+          </HideOnAdmin>
           <TabBar loggedIn={!!profile} isAdmin={profile?.role === "admin"} />
         </Providers>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />

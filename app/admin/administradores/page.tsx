@@ -12,6 +12,7 @@ const ACTION_LABEL: Record<string, string> = {
   "admin.create": "criou o administrador",
   "admin.promote": "promoveu a administrador",
   "admin.revoke": "removeu o acesso de",
+  "admin.bootstrap": "foi cadastrado como administrador principal",
 };
 
 export default async function AdminsPage() {
@@ -83,7 +84,8 @@ export default async function AdminsPage() {
             {(log as unknown as { id: number; action: string; details: { username?: string }; created_at: string; actor: { username: string } | null }[]).map((l) => (
               <li key={l.id} className="flex flex-wrap justify-between gap-2 px-4 py-3">
                 <span>
-                  <b>@{l.actor?.username ?? "sistema"}</b> {ACTION_LABEL[l.action] ?? l.action} <b>@{l.details?.username}</b>
+                  <b>@{l.actor?.username ?? "sistema"}</b> {ACTION_LABEL[l.action] ?? l.action}
+                  {l.action !== "admin.bootstrap" && <b> @{l.details?.username}</b>}
                 </span>
                 <time className="text-subtle">{formatDateTime(l.created_at)}</time>
               </li>

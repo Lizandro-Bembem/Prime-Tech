@@ -59,18 +59,18 @@ export default async function AdminHome() {
       {pending.length > 0 && (
         <section className="card mb-6 border-gold-500/30 p-5">
           <h2 className="flex items-center gap-2 font-bold text-gold-300">
-            <Icon name="alert" size={18} /> Configuração pendente
+            <Icon name="alert" size={18} /> Falta configurar ({pending.length})
           </h2>
           <ul className="mt-3 space-y-2 text-sm">
-            {checklist.map((c) => (
+            {pending.map((c) => (
               <li key={c.label} className="flex items-start gap-2">
-                <Icon name={c.ok ? "check" : "x"} size={16} className={`mt-0.5 shrink-0 ${c.ok ? "text-emerald-400" : "text-brand-400"}`} />
-                {c.href && !c.ok ? (
+                <Icon name="arrow-right" size={16} className="mt-0.5 shrink-0 text-gold-400" />
+                {c.href ? (
                   <Link href={c.href} className="text-white underline decoration-white/30 underline-offset-4 hover:decoration-gold-400">
                     {c.label}
                   </Link>
                 ) : (
-                  <span className={c.ok ? "text-subtle line-through" : "text-muted"}>{c.label}</span>
+                  <span className="text-muted">{c.label}</span>
                 )}
               </li>
             ))}
@@ -78,7 +78,7 @@ export default async function AdminHome() {
         </section>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-3">
         <StatCard label={`produtos (${active.count ?? 0} ativos)`} value={products.count ?? 0} icon="box" href="/admin/produtos" />
         <StatCard label="em destaque" value={featured.count ?? 0} icon="star" tone="gold" href="/admin/produtos?filtro=destaque" />
         <StatCard label="esgotados" value={outOfStock.count ?? 0} icon="alert" href="/admin/produtos?filtro=esgotado" />
@@ -88,7 +88,7 @@ export default async function AdminHome() {
       </div>
 
       <section className="card mt-6 p-5">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-bold">Próximas notificações</h2>
           <Link href="/admin/notificacoes/nova" className="btn btn-sm btn-ghost">
             <Icon name="plus" size={16} /> Adicionar notificação

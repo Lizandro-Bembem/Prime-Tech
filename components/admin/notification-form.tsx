@@ -8,7 +8,7 @@ import { useToast } from "@/components/toast";
 import { saveNotificationAction } from "@/app/actions/notifications";
 import { getBrowserClient } from "@/lib/supabase/client";
 import { compressImage, randomName } from "@/lib/image-client";
-import { computeNextRun, describeSchedule, localDate, type ScheduleRule, type ScheduleType, WEEKDAY_NAMES } from "@/lib/schedule";
+import { computeNextRun, describeSchedule, localDate, localTime, type ScheduleRule, type ScheduleType, WEEKDAY_NAMES } from "@/lib/schedule";
 import { formatDateTime } from "@/lib/format";
 import type { NotificationRow, ScheduleRow, Topic } from "@/lib/types";
 
@@ -39,8 +39,14 @@ export function NotificationForm({ notification, schedule }: { notification?: No
   const [linkUrl, setLinkUrl] = useState(notification?.link_url ?? "/notificacoes");
   const [topic, setTopic] = useState<Topic>(notification?.topic ?? "promocoes");
   const [type, setType] = useState<ScheduleType>(schedule?.schedule_type ?? "once");
-  const [startDate, setStartDate] = useState(schedule?.start_date ?? today);
-  const [sendTime, setSendTime] = useState(schedule?.send_time?.slice(0, 5) ?? "12:00");
+  // Padrão: próxima hora cheia (horário de Salvador); depois das 22h, amanhã às 9h
+  const defaults = useMemo(() => {
+    const hour = Number(localTime(new Date()).slice(0, 2));
+    if (hour >= 22) return { date: localDate(new Date(Date.now() + 86_400_000)), time: "09:00" };
+    return { date: today, time: `${String(hour + 1).padStart(2, "0")}:00` };
+  }, [today]);
+  const [startDate, setStartDate] = useState(schedule?.start_date ?? defaults.date);
+  const [sendTime, setSendTime] = useState(schedule?.send_time?.slice(0, 5) ?? defaults.time);
   const [weekdays, setWeekdays] = useState<number[]>(schedule?.weekdays ?? [1, 5]);
   const [intervalDays, setIntervalDays] = useState<number>(schedule?.interval_days ?? 3);
   const [endDate, setEndDate] = useState(schedule?.end_date ?? "");
@@ -143,7 +149,7 @@ export function NotificationForm({ notification, schedule }: { notification?: No
   const err = (k: string) => errors[k] && <p className="field-error">{errors[k]}</p>;
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 xl:grid-cols-[1fr_360px]" noValidate>
+    <form onSubmit={onSubmit} className="has-action-bar grid grid-cols-[minmax(0,1fr)] gap-5 md:gap-6 xl:grid-cols-[minmax(0,1fr)_360px]" noValidate>
       <div className="space-y-6">
         <section className="card space-y-4 p-5 md:p-6">
           <h2 className="font-bold">Conteúdo</h2>
@@ -317,9 +323,11 @@ export function NotificationForm({ notification, schedule }: { notification?: No
             )}
           </div>
         </div>
-        <button className="btn btn-primary w-full" disabled={pending || uploading}>
-          <Icon name="calendar" size={18} /> {pending ? "Salvando…" : notification ? "Salvar e reprogramar" : "Programar notificação"}
-        </button>
+        <div className="mobile-action-bar">
+          <button className="btn btn-primary w-full" disabled={pending || uploading}>
+            <Icon name="calendar" size={18} /> {pending ? "Salvando…" : notification ? "Salvar e reprogramar" : "Programar notificação"}
+          </button>
+        </div>
       </aside>
     </form>
   );
