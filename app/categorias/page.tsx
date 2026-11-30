@@ -26,7 +26,7 @@ export default async function CategoriesPage() {
             className="card group relative flex min-h-[170px] animate-fade-up flex-col justify-between overflow-hidden p-5 transition hover:-translate-y-1 hover:border-brand-500/40"
             style={{ animationDelay: `${i * 50}ms` }}
           >
-            <div aria-hidden className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-brand-600/20 blur-2xl transition group-hover:bg-brand-500/35" />
+            <div aria-hidden className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[radial-gradient(closest-side,rgb(194_18_28/.3),transparent)]" />
             <span className="relative grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-lg">
               <Icon name={c.icon} size={28} />
             </span>

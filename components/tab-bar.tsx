@@ -26,7 +26,7 @@ export function TabBar({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: bool
   return (
     <nav
       aria-label="Navegação do app"
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.07] bg-ink-950/90 backdrop-blur-xl lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/[0.07] bg-ink-950/[0.97] lg:hidden"
       style={{ paddingBottom: "var(--safe-bottom)" }}
     >
       <ul className="mx-auto grid h-[var(--tabbar-h)] max-w-lg grid-cols-5">

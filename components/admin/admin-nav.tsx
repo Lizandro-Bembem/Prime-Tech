@@ -52,7 +52,7 @@ export function AdminTabBar() {
     <>
       {more && (
         <div className="fixed inset-0 z-[55] lg:hidden" role="dialog" aria-modal="true" aria-label="Mais opções do painel">
-          <button className="absolute inset-0 bg-black/60 backdrop-blur-sm" aria-label="Fechar" onClick={() => setMore(false)} />
+          <button className="absolute inset-0 bg-black/70" aria-label="Fechar" onClick={() => setMore(false)} />
           <div
             className="absolute inset-x-0 animate-fade-up rounded-t-3xl border-t border-white/10 bg-ink-850 p-3"
             style={{ bottom: "calc(var(--tabbar-h) + var(--safe-bottom))" }}
@@ -89,7 +89,7 @@ export function AdminTabBar() {
       )}
       <nav
         aria-label="Navegação do painel"
-        className="fixed inset-x-0 bottom-0 z-[56] border-t border-white/[0.07] bg-ink-950/95 backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-[56] border-t border-white/[0.07] bg-ink-950/[0.97] lg:hidden"
         style={{ paddingBottom: "var(--safe-bottom)" }}
       >
         <ul className="mx-auto grid h-[var(--tabbar-h)] max-w-lg grid-cols-5">

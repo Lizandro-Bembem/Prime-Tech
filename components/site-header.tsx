@@ -54,7 +54,7 @@ export function SiteHeader({ user, logoUrl }: { user: HeaderUser | null; logoUrl
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${scrolled ? "border-b border-white/[0.06] bg-ink-950/80 backdrop-blur-xl" : "bg-transparent"}`}
+      className={`sticky top-0 z-50 transition-colors duration-300 ${scrolled ? "border-b border-white/[0.06] bg-ink-950/[0.97] lg:bg-ink-950/80 lg:backdrop-blur-xl" : "bg-transparent"}`}
       style={{ paddingTop: "var(--safe-top)" }}
     >
       <div className="container-pt flex h-16 items-center gap-3">

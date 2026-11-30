@@ -19,7 +19,7 @@ export default async function TradePage() {
   return (
     <div className="container-pt pt-6 md:pt-10">
       <section className="relative overflow-hidden rounded-[1.75rem] border border-white/[0.07] bg-gradient-to-br from-brand-800 via-ink-900 to-ink-950 p-6 md:p-12">
-        <div aria-hidden className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-gold-500/20 blur-3xl" />
+        <div aria-hidden className="absolute -right-36 -top-36 h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(closest-side,rgb(242_173_18/.22),transparent)]" />
         <div className="relative max-w-2xl">
           <p className="eyebrow">Troque seu aparelho</p>
           <h1 className="display mt-2 text-5xl font-bold md:text-7xl">
