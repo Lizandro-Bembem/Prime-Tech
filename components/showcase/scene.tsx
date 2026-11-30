@@ -154,6 +154,17 @@ function Turntable({ slideIndex, controls, reduced }: { slideIndex: number; cont
   );
 }
 
+/** Limita a taxa de quadros no modo "demand" (celular). */
+function FrameLimiter({ fps }: { fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    invalidate();
+    const id = setInterval(() => invalidate(), 1000 / fps);
+    return () => clearInterval(id);
+  }, [fps, invalidate]);
+  return null;
+}
+
 /** Sombra suave pré-desenhada (custo zero por quadro) para o modo leve. */
 function BlobShadow() {
   const tex = useMemo(() => {
@@ -208,17 +219,19 @@ export default function ShowcaseScene({
 }) {
   return (
     <Canvas
-      frameloop={active ? "always" : "never"}
+      // celular: desenha a 30 quadros/s sob demanda (metade do trabalho); parado quando fora da tela ou rolando
+      frameloop={!active ? "never" : quality === "high" ? "always" : "demand"}
       dpr={quality === "high" ? [1, 1.75] : [1, 1.25]}
       shadows={quality === "high"}
-      gl={{ antialias: quality === "high", alpha: true, powerPreference: "high-performance" }}
+      gl={{ antialias: quality === "high", alpha: true, powerPreference: quality === "high" ? "high-performance" : "low-power" }}
       camera={{ fov: 32, position: [0, 1.6, 5.6], near: 0.1, far: 50 }}
       fallback={<div className="grid h-full place-items-center text-sm text-muted">Seu navegador não suporta 3D.</div>}
       aria-label="Vitrine 3D com equipamentos girando"
       role="img"
     >
       <ResponsiveCamera />
-      <ambientLight intensity={0.35} />
+      {quality === "low" && active && <FrameLimiter fps={30} />}
+      <ambientLight intensity={quality === "high" ? 0.35 : 0.55} />
       <directionalLight
         position={[3.5, 6, 4]}
         intensity={2.2}
@@ -233,7 +246,7 @@ export default function ShowcaseScene({
       {/* luzes de recorte nas cores da marca */}
       <pointLight position={[-3.2, 1.8, -1.5]} intensity={14} color="#e01b26" distance={9} />
       <pointLight position={[3.2, 1.2, -2]} intensity={8} color="#f2ad12" distance={9} />
-      <spotLight position={[0, 5, 2]} angle={0.5} penumbra={0.9} intensity={18} color="#ffffff" />
+      {quality === "high" && <spotLight position={[0, 5, 2]} angle={0.5} penumbra={0.9} intensity={18} color="#ffffff" />}
 
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={2.4} position={[0, 4, 3]} scale={[8, 2, 1]} />

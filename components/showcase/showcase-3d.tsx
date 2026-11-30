@@ -43,6 +43,9 @@ export function Showcase3D({
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [quality, setQuality] = useState<"high" | "low">("high");
+  const [mounted, setMounted] = useState(false);
+  const [scrolling, setScrolling] = useState(false);
+  const scrollingRef = useRef(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const controls = useRef<SceneControls>({ dragVelocity: 0, dragging: false, dragDelta: 0 });
   const drag = useRef<{ x: number; t: number; moved: boolean } | null>(null);
@@ -75,6 +78,43 @@ export function Showcase3D({
     return () => {
       io.disconnect();
       document.removeEventListener("visibilitychange", update);
+    };
+  }, []);
+
+  // Monta o 3D só depois que a página terminou de carregar e o aparelho está livre:
+  // a página fica utilizável na hora e o 3D aparece logo em seguida.
+  useEffect(() => {
+    if (!visible || mounted) return;
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idle: number | undefined;
+    const t = setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setMounted(true), { timeout: 1500 });
+      else setMounted(true);
+    }, 350);
+    return () => {
+      clearTimeout(t);
+      if (idle !== undefined) w.cancelIdleCallback?.(idle);
+    };
+  }, [visible, mounted]);
+
+  // Pausa o 3D enquanto a página rola (a rolagem fica lisa no celular)
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      if (!scrollingRef.current) {
+        scrollingRef.current = true;
+        setScrolling(true);
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        scrollingRef.current = false;
+        setScrolling(false);
+      }, 160);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
     };
   }, []);
 
@@ -155,7 +195,11 @@ export function Showcase3D({
         onPointerCancel={endDrag}
         onPointerLeave={() => drag.current && endDrag()}
       >
-        <Scene slideIndex={index} controls={controls} active={visible} reduced={reduced} quality={quality} />
+        {mounted ? (
+          <Scene slideIndex={index} controls={controls} active={visible && (!scrolling || quality === "high")} reduced={reduced} quality={quality} />
+        ) : (
+          <SceneLoading />
+        )}
       </div>
 
       {/* controles */}

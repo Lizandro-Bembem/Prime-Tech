@@ -16,7 +16,8 @@ export const PRODUCT_SELECT =
  * (revalidateTag), então as mudanças continuam aparecendo na hora.
  */
 export const TAGS = { settings: "settings", categories: "categories", products: "products", dispatches: "dispatches" } as const;
-const REVALIDATE = 600;
+// As alterações do painel já renovam o cache na hora (revalidateTag); este prazo é só uma segurança.
+const REVALIDATE = 3600;
 
 /** Cliente sem cookies (visitante anônimo) — seguro para cache compartilhado; respeita o RLS público. */
 function publicClient() {
