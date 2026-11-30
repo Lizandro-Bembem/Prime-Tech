@@ -105,10 +105,10 @@ body::before {
 
 /* Teclado aberto no celular: esconde as barras fixas para não cobrirem o campo */
 @media (max-width: 1023px) {
-  html.kb-open .mobile-action-bar,
   html.kb-open nav[aria-label="Navegação do painel"],
   html.kb-open nav[aria-label="Navegação do app"] { display: none; }
-  html.kb-open .has-action-bar { padding-bottom: 0; }
+  /* o botão Salvar continua acessível, colado ao rodapé (acima do teclado no Android) */
+  html.kb-open .mobile-action-bar { bottom: 0; padding-bottom: calc(0.75rem + var(--safe-bottom)); }
 }
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity, transform; }
 .reveal.is-visible { opacity: 1; transform: none; }
