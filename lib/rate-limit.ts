@@ -7,7 +7,9 @@ const buckets = new Map<string, { count: number; reset: number }>();
 
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
+  // Na Netlify, x-nf-client-connection-ip vem da própria plataforma e não pode ser
+  // forjado pelo visitante (o primeiro item de x-forwarded-for pode).
+  return h.get("x-nf-client-connection-ip") || h.get("x-real-ip") || h.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
 }
 
 export function rateLimit(key: string, max: number, windowMs: number): boolean {

@@ -8,12 +8,8 @@ import { SITE_URL } from "@/lib/env";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { fieldErrors, forgotSchema, profileSchema, resetSchema, signInSchema, signUpSchema } from "@/lib/validation";
 import { getSession } from "@/lib/auth";
+import { safeNext } from "@/lib/safe-next";
 import type { ActionResult, Topic } from "@/lib/types";
-
-function safeNext(next: unknown, fallback = "/conta"): string {
-  const n = typeof next === "string" ? next : "";
-  return n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") ? n : fallback;
-}
 
 // ---------------------------------------------------------------- LOGIN
 export async function signInAction(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -188,7 +184,8 @@ export async function updateProfileAction(_: ActionResult | null, formData: Form
 export async function updatePreferencesAction(prefs: { pushEnabled: boolean; topics: Topic[] }): Promise<ActionResult> {
   const { user } = await getSession();
   if (!user) return { ok: false, error: "Entre novamente para continuar" };
-  const topics = prefs.topics.filter((t) => ["promocoes", "novidades", "avisos"].includes(t));
+  if (!prefs || typeof prefs.pushEnabled !== "boolean" || !Array.isArray(prefs.topics)) return { ok: false, error: "Dados inválidos" };
+  const topics = [...new Set(prefs.topics)].filter((t) => ["promocoes", "novidades", "avisos"].includes(t));
   const supabase = await createClient();
   const { error } = await supabase
     .from("notification_preferences")

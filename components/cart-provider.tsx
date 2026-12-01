@@ -65,10 +65,16 @@ export function CartProvider({ userId, children }: { userId: string | null; chil
       for (const r of (data ?? []) as { product_id: string; quantity: number }[]) merged.set(r.product_id, r.quantity);
       if (local.length) {
         for (const i of local) merged.set(i.productId, clamp((merged.get(i.productId) ?? 0) + i.quantity));
-        await supabase.from("cart_items").upsert(
-          local.map((i) => ({ user_id: userId, product_id: i.productId, quantity: merged.get(i.productId)! })),
-          { onConflict: "user_id,product_id" },
-        );
+        const rows = local.map((i) => ({ user_id: userId, product_id: i.productId, quantity: merged.get(i.productId)! }));
+        const { error } = await supabase.from("cart_items").upsert(rows, { onConflict: "user_id,product_id" });
+        if (error) {
+          // Um produto que não existe mais faz o lote inteiro falhar: salva item por item
+          // e descarta só os que o banco recusar, sem perder o resto do carrinho.
+          const results = await Promise.all(rows.map((r) => supabase.from("cart_items").upsert(r, { onConflict: "user_id,product_id" })));
+          results.forEach((res, idx) => {
+            if (res.error) merged.delete(rows[idx].product_id);
+          });
+        }
         writeLocal([]);
       }
       if (!cancelled) {

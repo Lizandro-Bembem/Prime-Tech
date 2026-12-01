@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { slugify } from "./format";
 
+/** Só endereços http/https (bloqueia "javascript:" e similares em links e imagens). */
+const webUrl = z.url({ protocol: /^https?$/, error: "Informe um endereço válido (https://…)" });
+
 const phone = z
   .string()
   .trim()
@@ -81,7 +84,7 @@ export const productSchema = z
     active: z.boolean().default(true),
     specs: z.array(specSchema).max(30).default([]),
     images: z
-      .array(z.object({ url: z.url(), path: z.string().max(300).nullable().optional(), alt: z.string().max(160).optional() }))
+      .array(z.object({ url: webUrl, path: z.string().max(300).nullable().optional(), alt: z.string().max(160).optional() }))
       .max(10, "Máximo de 10 imagens")
       .default([]),
   })
@@ -99,7 +102,7 @@ export const notificationSchema = z
   .object({
     title: z.string().trim().min(2, "Informe o título").max(80, "Título muito longo (máx. 80)"),
     body: z.string().trim().min(2, "Informe a descrição").max(300, "Descrição muito longa (máx. 300)"),
-    imageUrl: z.union([z.literal(""), z.url()]).optional().transform((v) => v || null),
+    imageUrl: z.union([z.literal(""), webUrl]).optional().transform((v) => v || null),
     linkUrl: z
       .string()
       .trim()
@@ -157,14 +160,14 @@ export const tradeSchema = z.object({
   condition: z.enum(["novo", "seminovo", "bom", "regular", "com_defeito"], "Escolha o estado de conservação"),
   description: z.string().trim().max(2000).optional().default(""),
   desiredProduct: z.string().trim().max(160).optional().default(""),
-  photoUrls: z.array(z.url()).max(5).default([]),
+  photoUrls: z.array(webUrl).max(5).default([]),
 });
 
 export const settingsSchema = z.object({
   storeName: z.string().trim().min(2).max(60),
   tagline: z.string().trim().max(120).optional().default(""),
   whatsappNumber: optionalPhone,
-  whatsappLink: z.union([z.literal(""), z.url()]).optional().transform((v) => v || null),
+  whatsappLink: z.union([z.literal(""), webUrl]).optional().transform((v) => v || null),
   instagramHandle: z
     .string()
     .trim()
@@ -177,7 +180,7 @@ export const settingsSchema = z.object({
   openingHours: z.string().trim().max(200).optional().default(""),
   contactEmail: z.union([z.literal(""), email]).optional().transform((v) => v || null),
   about: z.string().trim().max(1000).optional().default(""),
-  logoUrl: z.union([z.literal(""), z.url()]).optional().transform((v) => v || null),
+  logoUrl: z.union([z.literal(""), webUrl]).optional().transform((v) => v || null),
 });
 
 export const categorySchema = z.object({

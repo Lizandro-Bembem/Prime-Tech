@@ -93,6 +93,7 @@ export async function quickUpdateProductAction(
     if (typeof patch.featured === "boolean") allowed.featured = patch.featured;
     if (typeof patch.active === "boolean") allowed.active = patch.active;
     if (patch.stock_status && ["in_stock", "low_stock", "out_of_stock", "on_order"].includes(patch.stock_status)) allowed.stock_status = patch.stock_status;
+    if (!Object.keys(allowed).length) return { ok: false, error: "Nada para atualizar" };
     const supabase = await createClient();
     const { data, error } = await supabase.from("products").update(allowed).eq("id", id).select("slug").single();
     if (error) throw error;
